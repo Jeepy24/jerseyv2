@@ -1,0 +1,55 @@
+<div class="page-header">
+    <h1>Feuilles de route</h1>
+    <a href="/feuilles/new" class="btn btn-primary">+ Nouvelle feuille de route</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Nom du Job</th>
+                <th>Client</th>
+                <th>Statut</th>
+                <th>Progression</th>
+                <th>Date événement</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (feuilles.length === 0) { %>
+                <tr><td colspan="6" style="padding: 2rem; text-align: center; color: #94a3b8;">Aucune feuille de route</td></tr>
+            <% } %>
+            <% feuilles.forEach(f => { %>
+                <tr>
+                    <td><a href="/feuilles/<%= f.id %>"><%= f.nom_job %></a></td>
+                    <td><%= f.client_name || '-' %></td>
+                    <td>
+                        <% if (f.statut === 'Expedie') { %>
+                            <span class="badge badge-expedie">Expédié</span>
+                        <% } else if (f.statut === 'Termine') { %>
+                            <span class="badge badge-termine">Terminé</span>
+                        <% } else if (f.statut === 'En cours') { %>
+                            <span class="badge badge-encours">En cours</span>
+                        <% } else { %>
+                            <span class="badge badge-attente">En attente</span>
+                        <% } %>
+                    </td>
+                    <td>
+                        <div class="progress-bar" style="width: 80px; display: inline-block; vertical-align: middle;">
+                            <div class="progress-fill" style="width: <%= (f.steps_done / 4) * 100 %>%"></div>
+                        </div>
+                        <small style="margin-left: 4px;"><%= f.steps_done %>/4</small>
+                    </td>
+                    <td><%= f.date_evenement ? new Date(f.date_evenement).toLocaleDateString('fr-FR') : '-' %></td>
+                    <td>
+                        <a href="/feuilles/<%= f.id %>" class="btn btn-sm">Voir</a>
+                        <a href="/feuilles/<%= f.id %>/edit" class="btn btn-sm">Éditer</a>
+                        <form method="POST" action="/feuilles/<%= f.id %>/delete" style="display: inline;" onsubmit="return confirm('Supprimer cette feuille ?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

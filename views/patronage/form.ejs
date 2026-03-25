@@ -1,0 +1,85 @@
+<div class="page-header">
+    <h1><%= title %></h1>
+    <a href="/patronage" class="btn">Retour</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="<%= patronage ? `/patronage/${patronage.id}` : '/patronage' %>" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="ref_patronage">Réf. Patronage *</label>
+                <input type="text" id="ref_patronage" name="ref_patronage" class="form-control" required
+                       value="<%= patronage ? patronage.ref_patronage : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="ref_lectra">Réf. Lectra</label>
+                <input type="text" id="ref_lectra" name="ref_lectra" class="form-control"
+                       value="<%= patronage ? (patronage.ref_lectra || '') : '' %>">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="ancien_nom">Ancien nom</label>
+            <input type="text" id="ancien_nom" name="ancien_nom" class="form-control"
+                   value="<%= patronage ? (patronage.ancien_nom || '') : '' %>">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="fichier_illustrator">Fichier Illustrator</label>
+                <input type="text" id="fichier_illustrator" name="fichier_illustrator" class="form-control"
+                       value="<%= patronage ? (patronage.fichier_illustrator || '') : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="dossier">Dossier</label>
+                <input type="text" id="dossier" name="dossier" class="form-control"
+                       value="<%= patronage ? (patronage.dossier || '') : '' %>">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes_placement">Notes placement</label>
+            <textarea id="notes_placement" name="notes_placement" class="form-control" rows="3"><%= patronage ? (patronage.notes_placement || '') : '' %></textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="temps_minutes">Temps (minutes)</label>
+                <input type="number" id="temps_minutes" name="temps_minutes" class="form-control" min="0"
+                       value="<%= patronage ? patronage.temps_minutes : '0' %>">
+            </div>
+            <div class="form-group">
+                <label for="temps_secondes">Temps (secondes)</label>
+                <input type="number" id="temps_secondes" name="temps_secondes" class="form-control" min="0" max="59"
+                       value="<%= patronage ? patronage.temps_secondes : '0' %>">
+            </div>
+            <div class="form-group">
+                <label for="consommation_tissu">Consommation tissu</label>
+                <input type="number" id="consommation_tissu" name="consommation_tissu" class="form-control" step="0.001" min="0"
+                       value="<%= patronage ? patronage.consommation_tissu : '0' %>">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="visuel_1">Visuel 1 (PNG uniquement)</label>
+                <input type="file" id="visuel_1" name="visuel_1" class="form-control" accept=".png">
+                <% if (patronage && patronage.visuel_1) { %>
+                    <img src="<%= patronage.visuel_1 %>" alt="Visuel 1" style="max-width: 120px; margin-top: 8px; border-radius: 4px;">
+                <% } %>
+            </div>
+            <div class="form-group">
+                <label for="visuel_2">Visuel 2 (PNG uniquement)</label>
+                <input type="file" id="visuel_2" name="visuel_2" class="form-control" accept=".png">
+                <% if (patronage && patronage.visuel_2) { %>
+                    <img src="<%= patronage.visuel_2 %>" alt="Visuel 2" style="max-width: 120px; margin-top: 8px; border-radius: 4px;">
+                <% } %>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= patronage ? 'Enregistrer' : 'Créer' %></button>
+            <a href="/patronage" class="btn">Annuler</a>
+        </div>
+    </form>
+</div>

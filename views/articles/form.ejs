@@ -1,0 +1,46 @@
+<div class="page-header">
+    <h1><%= title %></h1>
+    <a href="/articles" class="btn">Retour</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="<%= article ? `/articles/${article.id}` : '/articles' %>" enctype="multipart/form-data">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="modele">Modèle *</label>
+                <input type="text" id="modele" name="modele" class="form-control" required
+                       value="<%= article ? article.modele : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="type">Type</label>
+                <input type="text" id="type" name="type" class="form-control"
+                       value="<%= article ? (article.type || '') : '' %>">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="code_sage">Code Sage</label>
+                <input type="text" id="code_sage" name="code_sage" class="form-control"
+                       value="<%= article ? (article.code_sage || '') : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="visuel">Visuel (image PNG/JPG)</label>
+                <input type="file" id="visuel" name="visuel" class="form-control" accept="image/*">
+                <% if (article && article.visuel) { %>
+                    <img src="<%= article.visuel %>" alt="Visuel actuel" class="visuel-preview">
+                <% } %>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" class="form-control" rows="4"><%= article ? (article.notes || '') : '' %></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= article ? 'Enregistrer' : 'Créer' %></button>
+            <a href="/articles" class="btn">Annuler</a>
+        </div>
+    </form>
+</div>

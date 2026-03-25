@@ -1,0 +1,150 @@
+<div class="page-header">
+    <h1><%= commande.reference %></h1>
+    <div class="page-header-actions">
+        <a href="/commandes/<%= commande.id %>/edit" class="btn">Modifier</a>
+        <a href="/commandes" class="btn">Retour</a>
+    </div>
+</div>
+
+<div class="card mb-8">
+    <div class="detail-grid">
+        <div>
+            <div class="detail-label">Client</div>
+            <div class="detail-value"><%= commande.client %></div>
+        </div>
+        <div>
+            <div class="detail-label">Dossier</div>
+            <div class="detail-value"><%= commande.dossier || '—' %></div>
+        </div>
+        <div>
+            <div class="detail-label">Date de création</div>
+            <div class="detail-value"><%= new Date(commande.created_at).toLocaleDateString('fr-FR') %></div>
+        </div>
+        <% if (commande.odoo_order_id) { %>
+        <div>
+            <div class="detail-label">N° Odoo</div>
+            <div class="detail-value"><%= commande.odoo_order_id %></div>
+        </div>
+        <% } %>
+        <% if (commande.notes) { %>
+        <div>
+            <div class="detail-label">Notes</div>
+            <div class="detail-value"><%= commande.notes %></div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<% if (commande.body_facture) { %>
+<div class="card" style="margin-bottom: 20px;">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Lignes de commande Odoo</h3>
+    <table class="data-table">
+        <thead><tr><th>Produit</th><th>Quantité</th></tr></thead>
+        <tbody>
+            <% try {
+                const lines = JSON.parse(commande.body_facture);
+                lines.forEach(l => { %>
+                    <tr><td><%= l.name || l.product_name || '-' %></td><td><%= l.product_uom_qty || l.quantity || '-' %></td></tr>
+            <%  });
+            } catch(e) { %>
+                <tr><td colspan="2">Données non parsables</td></tr>
+            <% } %>
+        </tbody>
+    </table>
+</div>
+<% } %>
+
+<div class="page-header">
+    <h2>Feuilles de route (<%= feuilles.length %>)</h2>
+    <a href="/feuilles/new?commande_id=<%= commande.id %>" class="btn btn-primary btn-sm">+ Créer une feuille</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Nom du job</th>
+                <th>Statut</th>
+                <th>Date événement</th>
+                <th>Date expédition</th>
+                <th>Quantité</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (feuilles.length === 0) { %>
+                <tr><td colspan="6" style="padding: 2rem; text-align: center; color: #94a3b8;">Aucune feuille de route</td></tr>
+            <% } %>
+            <% feuilles.forEach(f => { %>
+                <tr>
+                    <td><a href="/feuilles/<%= f.id %>"><%= f.nom_job %></a></td>
+                    <td><span class="badge"><%= f.statut %></span></td>
+                    <td><%= f.date_evenement ? new Date(f.date_evenement).toLocaleDateString('fr-FR') : '—' %></td>
+                    <td><%= f.date_expedition ? new Date(f.date_expedition).toLocaleDateString('fr-FR') : '—' %></td>
+                    <td><%= f.quantite %></td>
+                    <td><a href="/feuilles/<%= f.id %>" class="btn btn-xs">Voir</a></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Création rapide de plusieurs feuilles -->
+<div class="card" style="margin-top: 20px;">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Création rapide de feuilles de route</h3>
+    <form method="POST" action="/commandes/<%= commande.id %>/feuilles-batch" id="batch-form">
+        <table class="data-table" id="batch-table">
+            <thead>
+                <tr>
+                    <th>Nom du job *</th>
+                    <th>Date événement</th>
+                    <th>Date expédition</th>
+                    <th>Catégorie</th>
+                    <th>Quantité</th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="batch-row">
+                    <td><input type="text" name="jobs[0][nom_job]" class="form-control" required placeholder="Nom du job"></td>
+                    <td><input type="date" name="jobs[0][date_evenement]" class="form-control"></td>
+                    <td><input type="date" name="jobs[0][date_expedition]" class="form-control"></td>
+                    <td><input type="text" name="jobs[0][categorie]" class="form-control" placeholder="Catégorie"></td>
+                    <td><input type="number" name="jobs[0][quantite]" class="form-control" min="0" value="0" style="width: 80px;"></td>
+                    <td><button type="button" class="btn btn-xs btn-danger remove-row" title="Retirer">&times;</button></td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+            <button type="button" class="btn btn-sm" id="add-batch-row">+ Ajouter une ligne</button>
+            <button type="submit" class="btn btn-primary btn-sm">Créer les feuilles</button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function() {
+    let rowIdx = 1;
+    document.getElementById('add-batch-row').addEventListener('click', function() {
+        const tbody = document.querySelector('#batch-table tbody');
+        const tr = document.createElement('tr');
+        tr.className = 'batch-row';
+        tr.innerHTML = `
+            <td><input type="text" name="jobs[${rowIdx}][nom_job]" class="form-control" required placeholder="Nom du job"></td>
+            <td><input type="date" name="jobs[${rowIdx}][date_evenement]" class="form-control"></td>
+            <td><input type="date" name="jobs[${rowIdx}][date_expedition]" class="form-control"></td>
+            <td><input type="text" name="jobs[${rowIdx}][categorie]" class="form-control" placeholder="Catégorie"></td>
+            <td><input type="number" name="jobs[${rowIdx}][quantite]" class="form-control" min="0" value="0" style="width:80px;"></td>
+            <td><button type="button" class="btn btn-xs btn-danger remove-row" title="Retirer">&times;</button></td>
+        `;
+        tbody.appendChild(tr);
+        rowIdx++;
+    });
+    document.querySelector('#batch-table').addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-row')) {
+            const rows = document.querySelectorAll('.batch-row');
+            if (rows.length > 1) e.target.closest('tr').remove();
+        }
+    });
+})();
+</script>

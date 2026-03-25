@@ -1,0 +1,201 @@
+<!-- Header -->
+<div class="page-header">
+    <div>
+        <h1><%= feuille.nom_job %></h1>
+        <p style="margin-top: 4px; color: #64748b;">
+            Client : <strong><%= feuille.client_name || '-' %></strong>
+            &mdash; Commande : <strong><%= feuille.commande_ref || '-' %></strong>
+        </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+        <% if (feuille.statut === 'Expedie') { %>
+            <span class="badge badge-expedie">Expédié</span>
+        <% } else if (feuille.statut === 'Termine') { %>
+            <span class="badge badge-termine">Terminé</span>
+        <% } else if (feuille.statut === 'En cours') { %>
+            <span class="badge badge-encours">En cours</span>
+        <% } else { %>
+            <span class="badge badge-attente">En attente</span>
+        <% } %>
+        <button type="button" id="btn-generate-pdf" class="btn btn-sm" data-feuille-id="<%= feuille.id %>">📄 Générer PDF</button>
+        <a href="/feuilles/<%= feuille.id %>/edit" class="btn btn-primary btn-sm">Éditer</a>
+        <a href="/feuilles" class="btn btn-sm">Retour</a>
+    </div>
+</div>
+
+<!-- Pipeline Visualization -->
+<div class="card" style="margin-bottom: 20px;">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Pipeline de production</h3>
+    <div class="pipeline-steps">
+        <%
+        const steps = [
+            { key: 'infographie', label: 'Infographie' },
+            { key: 'coupe', label: 'Coupe' },
+            { key: 'facon', label: 'Façon' },
+            { key: 'expedition', label: 'Expédition' },
+        ];
+        %>
+        <% steps.forEach((s, idx) => { %>
+            <div class="step-item <%= feuille['step_' + s.key] ? 'step-done' : 'step-pending' %>">
+                <div class="step-circle">
+                    <% if (feuille['step_' + s.key]) { %>
+                        &#10003;
+                    <% } else { %>
+                        <%= idx + 1 %>
+                    <% } %>
+                </div>
+                <div class="step-label"><%= s.label %></div>
+                <% if (feuille['step_' + s.key] && feuille['resp_' + s.key]) { %>
+                    <div style="font-size: 0.75rem; color: #64748b;"><%= usersMap[feuille['resp_' + s.key]] || '-' %></div>
+                <% } %>
+                <% if (!feuille['step_' + s.key]) { %>
+                    <form method="POST" action="/feuilles/<%= feuille.id %>/step" style="margin-top: 8px; display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: center;">
+                        <input type="hidden" name="step" value="<%= s.key %>">
+                        <input type="hidden" name="value" value="1">
+                        <select name="responsable" class="form-control" style="width: auto; padding: 4px 8px; font-size: 0.75rem;">
+                            <% users.forEach(u => { %>
+                                <option value="<%= u.id %>"><%= u.name %></option>
+                            <% }) %>
+                        </select>
+                        <button type="submit" class="btn btn-xs btn-success">Valider</button>
+                    </form>
+                <% } else { %>
+                    <form method="POST" action="/feuilles/<%= feuille.id %>/step" style="margin-top: 6px;">
+                        <input type="hidden" name="step" value="<%= s.key %>">
+                        <input type="hidden" name="value" value="0">
+                        <button type="submit" class="btn btn-xs">Annuler</button>
+                    </form>
+                <% } %>
+            </div>
+            <% if (idx < steps.length - 1) { %>
+                <div class="step-connector <%= feuille['step_' + s.key] ? 'done' : 'pending' %>"></div>
+            <% } %>
+        <% }) %>
+    </div>
+</div>
+
+<!-- Info + Relations grid -->
+<div class="detail-grid" style="margin-bottom: 20px;">
+    <!-- Info Section -->
+    <div class="card">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Informations</h3>
+        <div class="detail-row"><span class="detail-label">Date événement</span><span><%= feuille.date_evenement ? new Date(feuille.date_evenement).toLocaleDateString('fr-FR') : '-' %></span></div>
+        <div class="detail-row"><span class="detail-label">Date expédition</span><span><%= feuille.date_expedition ? new Date(feuille.date_expedition).toLocaleDateString('fr-FR') : '-' %></span></div>
+        <div class="detail-row"><span class="detail-label">Couleurs</span><span><%= feuille.couleurs || '-' %></span></div>
+        <div class="detail-row"><span class="detail-label">Quantité</span><span><%= feuille.quantite || 0 %></span></div>
+        <div class="detail-row"><span class="detail-label">Catégorie</span><span><%= feuille.categorie || '-' %></span></div>
+        <div class="detail-row">
+            <span class="detail-label">Lien PDF</span>
+            <span><% if (feuille.lien_pdf) { %><a href="<%= feuille.lien_pdf %>" target="_blank">Ouvrir le PDF</a><% } else { %>-<% } %></span>
+        </div>
+        <% if (feuille.commentaires) { %>
+            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9;">
+                <span class="detail-label">Commentaires</span>
+                <p style="margin-top: 4px; font-size: 0.875rem;"><%= feuille.commentaires %></p>
+            </div>
+        <% } %>
+        <div id="qr-code" data-url="<%= 'https://job.jerseycreations.com/feuilles/' + feuille.id %>" style="margin-top: 16px; padding: 16px; border: 1px dashed #cbd5e1; border-radius: 6px; text-align: center; color: #94a3b8; font-size: 0.8rem;">
+            QR Code
+        </div>
+    </div>
+
+    <!-- Relations Section -->
+    <div class="card">
+        <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Relations</h3>
+        <div style="margin-bottom: 16px;">
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">Articles (<%= articles.length %>)</h4>
+            <% if (articles.length > 0) { %>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <% articles.forEach(a => { %>
+                        <li style="padding: 4px 0; font-size: 0.875rem; border-bottom: 1px solid #f8fafc;"><%= a.modele %><% if (a.type) { %> <small style="color: #94a3b8;">(<%= a.type %>)</small><% } %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %><p style="color: #94a3b8; font-size: 0.85rem;">Aucun article</p><% } %>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">Tissus (<%= tissus.length %>)</h4>
+            <% if (tissus.length > 0) { %>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <% tissus.forEach(t => { %>
+                        <li style="padding: 4px 0; font-size: 0.875rem; border-bottom: 1px solid #f8fafc;"><%= t.nom %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %><p style="color: #94a3b8; font-size: 0.85rem;">Aucun tissu</p><% } %>
+        </div>
+        <div style="margin-bottom: 16px;">
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">Designs (<%= designs.length %>)</h4>
+            <% if (designs.length > 0) { %>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <% designs.forEach(d => { %>
+                        <li style="padding: 4px 0; font-size: 0.875rem; border-bottom: 1px solid #f8fafc;"><%= d.nom %><% if (d.type) { %> <small style="color: #94a3b8;">(<%= d.type %>)</small><% } %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %><p style="color: #94a3b8; font-size: 0.85rem;">Aucun design</p><% } %>
+        </div>
+        <div>
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 6px;">Patronage (<%= patronage.length %>)</h4>
+            <% if (patronage.length > 0) { %>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <% patronage.forEach(p => { %>
+                        <li style="padding: 4px 0; font-size: 0.875rem; border-bottom: 1px solid #f8fafc;"><%= p.ref_patronage %><% if (p.ref_lectra) { %> <small style="color: #94a3b8;">(<%= p.ref_lectra %>)</small><% } %></li>
+                    <% }) %>
+                </ul>
+            <% } else { %><p style="color: #94a3b8; font-size: 0.85rem;">Aucun patronage</p><% } %>
+        </div>
+    </div>
+</div>
+
+<!-- Ventilation tailles -->
+<% if (feuille.ventilation_tailles) { %>
+<% const ventilation = typeof feuille.ventilation_tailles === 'string' ? JSON.parse(feuille.ventilation_tailles) : feuille.ventilation_tailles; %>
+<% if (ventilation.length > 0) { %>
+<div class="card" style="margin-bottom: 20px;">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Ventilation tailles</h3>
+    <table class="data-table">
+        <thead><tr><th>Genre</th><th>Taille</th><th>Quantité</th><th>Personnalisation</th></tr></thead>
+        <tbody>
+            <% ventilation.forEach(v => { %>
+                <tr><td><%= v.genre %></td><td><%= v.taille %></td><td><%= v.quantite %></td><td><%= v.personnalisation || '-' %></td></tr>
+            <% }) %>
+            <tr style="font-weight:bold; border-top:2px solid #e2e8f0;">
+                <td colspan="2">Total</td>
+                <td><%= ventilation.reduce((s, v) => s + (parseInt(v.quantite) || 0), 0) %></td>
+                <td></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<% } %>
+<% } %>
+
+<!-- History -->
+<div class="card" style="margin-bottom: 20px;">
+    <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 16px;">Historique</h3>
+    <% if (history.length > 0) { %>
+        <table class="data-table">
+            <thead>
+                <tr><th>Date</th><th>Champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th><th>Par</th></tr>
+            </thead>
+            <tbody>
+                <% history.forEach(h => { %>
+                    <tr>
+                        <td><%= new Date(h.changed_at).toLocaleString('fr-FR') %></td>
+                        <td><%= h.field_changed %></td>
+                        <td><%= h.old_value || '-' %></td>
+                        <td><%= h.new_value || '-' %></td>
+                        <td><%= h.user_name || '-' %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } else { %>
+        <p style="color: #94a3b8; font-size: 0.85rem;">Aucun historique</p>
+    <% } %>
+</div>
+
+<!-- Delete -->
+<div style="text-align: right; margin-bottom: 40px;">
+    <form method="POST" action="/feuilles/<%= feuille.id %>/delete" style="display: inline;" onsubmit="return confirm('Supprimer cette feuille de route ?')">
+        <button type="submit" class="btn btn-danger btn-sm">Supprimer cette feuille</button>
+    </form>
+</div>

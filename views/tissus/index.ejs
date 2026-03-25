@@ -1,0 +1,35 @@
+<div class="page-header">
+    <h1>Tissus</h1>
+    <a href="/tissus/new" class="btn btn-primary">+ Nouveau tissu</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Description</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (tissus.length === 0) { %>
+                <tr><td colspan="4" class="text-center text-muted" style="padding:2rem;">Aucun tissu</td></tr>
+            <% } %>
+            <% tissus.forEach(t => { %>
+                <tr>
+                    <td><%= t.nom %></td>
+                    <td><%= t.description || '—' %></td>
+                    <td><%= t.stock %></td>
+                    <td class="table-actions">
+                        <a href="/tissus/<%= t.id %>/edit" class="btn btn-sm">Modifier</a>
+                        <form method="POST" action="/tissus/<%= t.id %>/delete" style="display:inline" onsubmit="return confirm('Supprimer ce tissu ?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

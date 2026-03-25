@@ -1,0 +1,46 @@
+<div class="page-header">
+    <h1><%= title %></h1>
+    <a href="/designs" class="btn">Retour</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="<%= design ? `/designs/${design.id}` : '/designs' %>">
+        <div class="form-group">
+            <label for="nom">Nom *</label>
+            <input type="text" id="nom" name="nom" class="form-control" required
+                   value="<%= design ? design.nom : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" name="type" class="form-control">
+                <% const types = ['Logo', 'Motif', 'Placement', 'Complet', 'Autre']; %>
+                <% types.forEach(t => { %>
+                    <option value="<%= t %>" <%= (design && design.type === t) ? 'selected' : '' %>><%= t %></option>
+                <% }) %>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="fichier_source">Fichier source</label>
+            <input type="text" id="fichier_source" name="fichier_source" class="form-control"
+                   value="<%= design ? (design.fichier_source || '') : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="visuel">Visuel</label>
+            <input type="text" id="visuel" name="visuel" class="form-control"
+                   value="<%= design ? (design.visuel || '') : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" class="form-control" rows="4"><%= design ? (design.notes || '') : '' %></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= design ? 'Enregistrer' : 'Créer' %></button>
+            <a href="/designs" class="btn">Annuler</a>
+        </div>
+    </form>
+</div>

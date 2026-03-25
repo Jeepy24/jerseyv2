@@ -1,0 +1,53 @@
+<div class="page-header">
+    <h1>Commandes</h1>
+    <div style="display: flex; gap: 8px;">
+        <button type="button" id="btn-import-odoo" class="btn btn-success">Importer devis Odoo</button>
+        <a href="/commandes/new" class="btn btn-primary">+ Nouvelle commande</a>
+    </div>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Référence</th>
+                <th>Client</th>
+                <th>Dossier</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (commandes.length === 0) { %>
+                <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Aucune commande</td></tr>
+            <% } %>
+            <% commandes.forEach(c => { %>
+                <tr>
+                    <td><a href="/commandes/<%= c.id %>"><%= c.reference %></a></td>
+                    <td><%= c.client %></td>
+                    <td><%= c.dossier || '—' %></td>
+                    <td><%= new Date(c.created_at).toLocaleDateString('fr-FR') %></td>
+                    <td class="table-actions">
+                        <a href="/commandes/<%= c.id %>/edit" class="btn btn-sm">Modifier</a>
+                        <form method="POST" action="/commandes/<%= c.id %>/delete" style="display:inline" onsubmit="return confirm('Supprimer cette commande ?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<!-- Odoo Import Modal -->
+<div id="odoo-modal" class="modal-overlay" style="display:none;">
+    <div class="modal-content" style="max-width:800px;">
+        <h3 style="margin-bottom:16px;">Devis Odoo disponibles</h3>
+        <div id="odoo-loading" style="text-align:center; padding:20px; display:none;">Chargement...</div>
+        <div id="odoo-quotes-list"></div>
+        <div style="margin-top:16px; display:flex; gap:8px;">
+            <button type="button" id="btn-odoo-import-selected" class="btn btn-primary">Importer la sélection</button>
+            <button type="button" id="btn-odoo-cancel" class="btn">Annuler</button>
+        </div>
+    </div>
+</div>

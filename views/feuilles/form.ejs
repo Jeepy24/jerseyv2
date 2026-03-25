@@ -1,0 +1,160 @@
+<div class="page-header">
+    <h1><%= feuille ? 'Modifier la feuille de route' : 'Nouvelle feuille de route' %></h1>
+    <a href="/feuilles" class="btn">Retour</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="<%= feuille ? '/feuilles/' + feuille.id : '/feuilles' %>">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="commande_id">Commande *</label>
+                <select name="commande_id" id="commande_id" class="form-control" required>
+                    <option value="">-- Sélectionner une commande --</option>
+                    <% commandes.forEach(c => { %>
+                        <option value="<%= c.id %>"
+                            <%= (feuille && feuille.commande_id === c.id) || (!feuille && preselectedCommande && parseInt(preselectedCommande) === c.id) ? 'selected' : '' %>>
+                            <%= c.reference %> - <%= c.client %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="nom_job">Nom du job *</label>
+                <input type="text" name="nom_job" id="nom_job" class="form-control" required
+                    value="<%= feuille ? feuille.nom_job : '' %>">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_evenement">Date événement</label>
+                <input type="date" name="date_evenement" id="date_evenement" class="form-control"
+                    value="<%= feuille && feuille.date_evenement ? new Date(feuille.date_evenement).toISOString().split('T')[0] : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="date_expedition">Date expédition</label>
+                <input type="date" name="date_expedition" id="date_expedition" class="form-control"
+                    value="<%= feuille && feuille.date_expedition ? new Date(feuille.date_expedition).toISOString().split('T')[0] : '' %>">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="couleurs">Couleurs</label>
+                <input type="text" name="couleurs" id="couleurs" class="form-control"
+                    value="<%= feuille ? (feuille.couleurs || '') : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="quantite">Quantité</label>
+                <input type="number" name="quantite" id="quantite" class="form-control" min="0"
+                    value="<%= feuille ? (feuille.quantite || 0) : 0 %>">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="categorie">Catégorie</label>
+                <input type="text" name="categorie" id="categorie" class="form-control"
+                    value="<%= feuille ? (feuille.categorie || '') : '' %>">
+            </div>
+            <div class="form-group">
+                <label for="lien_pdf">Lien PDF</label>
+                <input type="url" name="lien_pdf" id="lien_pdf" class="form-control" placeholder="https://..."
+                    value="<%= feuille ? (feuille.lien_pdf || '') : '' %>">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="commentaires">Commentaires</label>
+            <textarea name="commentaires" id="commentaires" class="form-control" rows="3"><%= feuille ? (feuille.commentaires || '') : '' %></textarea>
+        </div>
+
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+        <h3 style="margin-bottom: 1rem; font-size: 1rem; color: #475569;">Ventilation tailles</h3>
+        <table class="data-table" id="ventilation-table">
+            <thead>
+                <tr><th>Genre</th><th>Taille</th><th>Quantité</th><th>Personnalisation</th><th style="width:40px;"></th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <button type="button" id="add-ventilation-row" class="btn btn-sm" style="margin-top:8px;">+ Ajouter une ligne</button>
+        <input type="hidden" name="ventilation_tailles" id="ventilation_tailles_json"
+            value="<%= feuille && feuille.ventilation_tailles ? (typeof feuille.ventilation_tailles === 'string' ? feuille.ventilation_tailles : JSON.stringify(feuille.ventilation_tailles)) : '[]' %>">
+        <div style="margin-top:8px; font-size:0.95rem;"><strong>Total : <span id="ventilation-total">0</span></strong></div>
+
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+        <h3 style="margin-bottom: 1rem; font-size: 1rem; color: #475569;">Relations</h3>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Articles <button type="button" class="btn btn-xs btn-inline-create" data-entity="articles">+</button></label>
+                <input type="text" class="form-control relation-search" data-target="articles-list" placeholder="Rechercher un article..." style="margin-bottom: 6px;">
+                <div class="checkbox-list" id="articles-list">
+                    <% articles.forEach(a => { %>
+                        <label class="checkbox-item"><input type="checkbox" name="articles" value="<%= a.id %>" <%= selectedArticles.includes(a.id) ? 'checked' : '' %>> <%= a.modele %></label>
+                    <% }) %>
+                    <% if (articles.length === 0) { %><span style="color: #94a3b8; font-size: 0.85rem;">Aucun article</span><% } %>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tissus <button type="button" class="btn btn-xs btn-inline-create" data-entity="tissus">+</button></label>
+                <input type="text" class="form-control relation-search" data-target="tissus-list" placeholder="Rechercher un tissu..." style="margin-bottom: 6px;">
+                <div class="checkbox-list" id="tissus-list">
+                    <% tissus.forEach(t => { %>
+                        <label class="checkbox-item"><input type="checkbox" name="tissus" value="<%= t.id %>" <%= selectedTissus.includes(t.id) ? 'checked' : '' %>> <%= t.nom %></label>
+                    <% }) %>
+                    <% if (tissus.length === 0) { %><span style="color: #94a3b8; font-size: 0.85rem;">Aucun tissu</span><% } %>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Designs <button type="button" class="btn btn-xs btn-inline-create" data-entity="designs">+</button></label>
+                <input type="text" class="form-control relation-search" data-target="designs-list" placeholder="Rechercher un design..." style="margin-bottom: 6px;">
+                <div class="checkbox-list" id="designs-list">
+                    <% designs.forEach(d => { %>
+                        <label class="checkbox-item"><input type="checkbox" name="designs" value="<%= d.id %>" <%= selectedDesigns.includes(d.id) ? 'checked' : '' %>> <%= d.nom %></label>
+                    <% }) %>
+                    <% if (designs.length === 0) { %><span style="color: #94a3b8; font-size: 0.85rem;">Aucun design</span><% } %>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Patronage <button type="button" class="btn btn-xs btn-inline-create" data-entity="patronage">+</button></label>
+                <input type="text" class="form-control relation-search" data-target="patronage-list" placeholder="Rechercher un patronage..." style="margin-bottom: 6px;">
+                <div class="checkbox-list" id="patronage-list">
+                    <% patronage.forEach(p => { %>
+                        <label class="checkbox-item"><input type="checkbox" name="patronage" value="<%= p.id %>" <%= selectedPatronage.includes(p.id) ? 'checked' : '' %>> <%= p.ref_patronage %></label>
+                    <% }) %>
+                    <% if (patronage.length === 0) { %><span style="color: #94a3b8; font-size: 0.85rem;">Aucun patronage</span><% } %>
+                </div>
+            </div>
+        </div>
+
+        <% if (feuille) { %>
+        <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid #e2e8f0;">
+        <h3 style="margin-bottom: 1rem; font-size: 1rem; color: #475569;">Pipeline</h3>
+        <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+            <% const stepDefs = [
+                { key: 'infographie', label: 'Infographie' },
+                { key: 'coupe', label: 'Coupe' },
+                { key: 'facon', label: 'Façon' },
+                { key: 'expedition', label: 'Expédition' },
+            ]; %>
+            <% stepDefs.forEach(s => { %>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" disabled <%= feuille['step_' + s.key] ? 'checked' : '' %>>
+                    <span style="font-size: 0.875rem; font-weight: 500;"><%= s.label %></span>
+                </div>
+            <% }) %>
+        </div>
+        <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 0.5rem;">Les étapes se gèrent depuis la page de détail.</p>
+        <% } %>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= feuille ? 'Enregistrer' : 'Créer' %></button>
+            <a href="/feuilles" class="btn">Annuler</a>
+        </div>
+    </form>
+</div>

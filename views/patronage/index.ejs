@@ -1,0 +1,37 @@
+<div class="page-header">
+    <h1>Patronage</h1>
+    <a href="/patronage/new" class="btn btn-primary">+ Nouveau patronage</a>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Réf. Patronage</th>
+                <th>Réf. Lectra</th>
+                <th>Temps total</th>
+                <th>Consommation</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (patronages.length === 0) { %>
+                <tr><td colspan="5" class="text-center text-muted" style="padding:2rem;">Aucun patronage</td></tr>
+            <% } %>
+            <% patronages.forEach(p => { %>
+                <tr>
+                    <td><%= p.ref_patronage %></td>
+                    <td><%= p.ref_lectra || '—' %></td>
+                    <td><%= p.temps_total != null ? Number(p.temps_total).toFixed(2) + ' min' : '—' %></td>
+                    <td><%= p.consommation_tissu != null ? Number(p.consommation_tissu).toFixed(3) : '—' %></td>
+                    <td class="table-actions">
+                        <a href="/patronage/<%= p.id %>/edit" class="btn btn-sm">Modifier</a>
+                        <form method="POST" action="/patronage/<%= p.id %>/delete" style="display:inline" onsubmit="return confirm('Supprimer ce patronage ?')">
+                            <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>

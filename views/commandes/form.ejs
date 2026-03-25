@@ -1,0 +1,42 @@
+<div class="page-header">
+    <h1><%= title %></h1>
+    <a href="/commandes" class="btn">Retour</a>
+</div>
+
+<div class="card">
+    <form method="POST" action="<%= commande ? `/commandes/${commande.id}` : '/commandes' %>">
+        <% if (!commande) { %>
+        <div class="form-group">
+            <label>Référence</label>
+            <input type="text" class="form-control" value="Générée automatiquement" disabled>
+        </div>
+        <% } else { %>
+        <div class="form-group">
+            <label>Référence</label>
+            <input type="text" class="form-control" value="<%= commande.reference %>" disabled>
+        </div>
+        <% } %>
+
+        <div class="form-group">
+            <label for="client">Client *</label>
+            <input type="text" id="client" name="client" class="form-control" required
+                   value="<%= commande ? commande.client : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="dossier">Dossier</label>
+            <input type="text" id="dossier" name="dossier" class="form-control"
+                   value="<%= commande ? (commande.dossier || '') : '' %>">
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" class="form-control" rows="4"><%= commande ? (commande.notes || '') : '' %></textarea>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><%= commande ? 'Enregistrer' : 'Créer' %></button>
+            <a href="/commandes" class="btn">Annuler</a>
+        </div>
+    </form>
+</div>
